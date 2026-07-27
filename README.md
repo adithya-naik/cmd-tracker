@@ -163,8 +163,91 @@ your-project/
 
 > ✅ `.tracker/` is automatically added to `.gitignore`
 > Your command history stays local — never pushed to GitHub
+## 🔒 Automatic Secret Redaction
+![alt text](project-flow.png)
+
+Security is a core priority of **cmd-tracker**. Before any command is written to `.tracker/commands.json`, it is automatically scanned for sensitive information.
+
+If a command contains credentials such as API keys, access tokens passwords, or private keys, **the sensitive value or credential segment is replaced with `[REDACTED]`**, while the rest of the command is preserved. This keeps your command history useful without exposing secrets.
+
+### Example
+
+#### AWS example — Before
+
+```bash
+export AWS_SECRET_ACCESS_KEY=mySecretKey
+```
+
+#### AWS example — Saved as
+
+```bash
+export AWS_SECRET_ACCESS_KEY=[REDACTED]
+```
+
+Another example:
+
+#### curl example — Before
+
+```bash
+curl -u sampleuser:examplePass https://api.example.com
+```
+
+#### curl example — Saved as
+
+```bash
+curl -u [REDACTED] https://api.example.com
+```
 
 ---
+
+### 🛡️ Supported Secret Types
+
+The sanitizer automatically detects and redacts:
+
+- AWS credentials (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, etc.)
+- API keys
+- Access tokens
+- Authentication tokens
+- Passwords
+- Bearer tokens
+- HTTP Basic Authentication credentials
+- `curl -u` / `curl --user` credentials
+- GitHub Personal Access Tokens
+- GitLab Personal Access Tokens
+- Slack tokens
+- SSH private keys
+- PEM private keys
+
+---
+
+### ⚠️ Commands That Are Not Saved
+
+If a command consists **entirely of sensitive information** (for example, only a GitHub token or a private key), **cmd-tracker will not save it**.
+
+Example:
+
+**Input**
+
+```text
+ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+**Result**
+
+```text
+Command not saved (contains only sensitive data)
+```
+
+---
+
+### ✅ Why This Matters
+
+This feature helps prevent accidental exposure of secrets while keeping your command history clean and useful.
+
+- 🔒 Prevents credentials from being stored in `.tracker/commands.json`
+- 📖 Preserves the readable parts of commands for future reference
+- 🚫 Avoids saving commands that contain nothing except sensitive information
+- 💻 Works automatically—no configuration required
 
 ## 🖥️ Platform Support
 
